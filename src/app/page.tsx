@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { getPrediction } from '@/app/actions';
-import type { GenerateTradingIdeasOutput } from '@/ai/flows/generate-trading-ideas';
+import { getTradingIdeas } from '@/app/actions';
+import type { GenerateTradingIdeasOutput } from '@/ai/schemas';
+import { TradePrediction } from '@/components/trade-prediction';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -32,6 +33,7 @@ const assets = [
 export default function Home() {
   const [loading, setLoading] = useState(false);
   const [prediction, setPrediction] = useState<GenerateTradingIdeasOutput | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -41,8 +43,9 @@ export default function Home() {
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setLoading(true);
     setPrediction(null);
+    setSelectedAsset(data.asset);
     try {
-      const result = await getPrediction(data.asset);
+      const result = await getTradingIdeas(data.asset);
       setPrediction(result);
     } catch (error) {
       toast({
@@ -174,8 +177,10 @@ export default function Home() {
                 </Card>
               </div>
             )}
+            
+            {selectedAsset && !loading && <TradePrediction assetName={selectedAsset} />}
 
-            {!loading && !prediction && (
+            {!loading && !prediction && !selectedAsset && (
                <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg mt-12">
                 <BrainCircuit className="mx-auto h-12 w-12" />
                 <p className="mt-4 text-lg font-medium">Your AI-generated predictions will appear here.</p>

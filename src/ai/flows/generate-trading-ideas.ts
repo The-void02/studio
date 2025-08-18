@@ -4,31 +4,15 @@
  * @fileOverview An AI agent that generates trading ideas based on current market conditions and trends.
  *
  * - generateTradingIdeas - A function that handles the generation of trading ideas.
- * - GenerateTradingIdeasInput - The input type for the generateTradingIdeas function.
- * - GenerateTradingIdeasOutput - The return type for the generateTradingIdeas function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const GenerateTradingIdeasInputSchema = z.object({
-  marketConditions: z
-    .string()
-    .describe('Description of the current market conditions.'),
-  tradingPreferences: z
-    .string()
-    .optional()
-    .describe('Optional: Specific trading preferences of the user.'),
-});
-export type GenerateTradingIdeasInput = z.infer<typeof GenerateTradingIdeasInputSchema>;
-
-const GenerateTradingIdeasOutputSchema = z.object({
-  tradingIdeas: z.array(z.string()).describe('An array of trading ideas.'),
-  explanation: z
-    .string()
-    .describe('Explanation of why these trading ideas were generated.'),
-});
-export type GenerateTradingIdeasOutput = z.infer<typeof GenerateTradingIdeasOutputSchema>;
+import {
+  GenerateTradingIdeasInputSchema,
+  GenerateTradingIdeasOutputSchema,
+  type GenerateTradingIdeasInput,
+  type GenerateTradingIdeasOutput,
+} from '@/ai/schemas';
 
 export async function generateTradingIdeas(
   input: GenerateTradingIdeasInput

@@ -1,27 +1,18 @@
-// 'use server'
 'use server';
 
 /**
  * @fileOverview Summarizes market news to identify potential factors impacting assets.
  *
  * - summarizeMarketNews - A function that summarizes market news and identifies potential factors impacting assets.
- * - SummarizeMarketNewsInput - The input type for the summarizeMarketNews function.
- * - SummarizeMarketNewsOutput - The return type for the summarizeMarketNews function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const SummarizeMarketNewsInputSchema = z.object({
-  assetName: z.string().describe('The name of the asset (e.g., BTC, ETH, AAPL).'),
-  newsSummary: z.string().describe('A summary of recent market news related to the asset.'),
-});
-export type SummarizeMarketNewsInput = z.infer<typeof SummarizeMarketNewsInputSchema>;
-
-const SummarizeMarketNewsOutputSchema = z.object({
-  factors: z.string().describe('A summary of the potential factors impacting the asset, based on the news.'),
-});
-export type SummarizeMarketNewsOutput = z.infer<typeof SummarizeMarketNewsOutputSchema>;
+import {
+  SummarizeMarketNewsInputSchema,
+  SummarizeMarketNewsOutputSchema,
+  type SummarizeMarketNewsInput,
+  type SummarizeMarketNewsOutput,
+} from '@/ai/schemas';
 
 export async function summarizeMarketNews(input: SummarizeMarketNewsInput): Promise<SummarizeMarketNewsOutput> {
   return summarizeMarketNewsFlow(input);
