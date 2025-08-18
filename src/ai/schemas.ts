@@ -91,3 +91,37 @@ export const SummarizeMarketNewsOutputSchema = z.object({
 export type SummarizeMarketNewsOutput = z.infer<
   typeof SummarizeMarketNewsOutputSchema
 >;
+
+// Schema for analyze-trade-screenshot flow
+export const AnalyzeTradeScreenshotInputSchema = z.object({
+  screenshotDataUri: z
+    .string()
+    .describe(
+      "A screenshot of a trade, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  description: z
+    .string()
+    .describe(
+      'A user-provided description or question about the screenshot.'
+    ),
+});
+export type AnalyzeTradeScreenshotInput = z.infer<
+  typeof AnalyzeTradeScreenshotInputSchema
+>;
+
+export const AnalyzeTradeScreenshotOutputSchema = z.object({
+  analysisSummary: z
+    .string()
+    .describe('A high-level summary of the trade analysis.'),
+  keyTakeaways: z
+    .array(z.string())
+    .describe('A list of the most important takeaways and actionable advice.'),
+  nextSteps: z
+    .string()
+    .describe(
+      'Suggested next steps or things to watch out for, explained simply.'
+    ),
+});
+export type AnalyzeTradeScreenshotOutput = z.infer<
+  typeof AnalyzeTradeScreenshotOutputSchema
+>;

@@ -6,8 +6,10 @@ import {
 import {
   predictNextTrade,
 } from '@/ai/flows/predict-next-trade';
+import { analyzeTradeScreenshot } from '@/ai/flows/analyze-trade-screenshot';
+
 import type { GenerateTradingIdeasOutput } from '@/ai/schemas';
-import type { PredictNextTradeInput, PredictNextTradeOutput } from '@/ai/schemas';
+import type { PredictNextTradeInput, PredictNextTradeOutput, AnalyzeTradeScreenshotInput, AnalyzeTradeScreenshotOutput } from '@/ai/schemas';
 
 
 export async function getTradingIdeas(
@@ -28,4 +30,9 @@ export async function getNextTradePrediction(
 ): Promise<PredictNextTradeOutput> {
   const result = await predictNextTrade(input);
   return result;
+}
+
+export async function getScreenshotAnalysis(input: AnalyzeTradeScreenshotInput): Promise<AnalyzeTradeScreenshotOutput> {
+    const result = await analyzeTradeScreenshot(input);
+    return result;
 }

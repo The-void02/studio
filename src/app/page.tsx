@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { BacktestingReport } from '@/components/backtesting-report';
+import { TradeScreenshotAnalyzer } from '@/components/trade-screenshot-analyzer';
 import { BrainCircuit, TrendingDown, TrendingUp, CircleSlash } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
@@ -190,12 +191,16 @@ export default function Home() {
             {selectedAsset && !loading && <TradePrediction assetName={selectedAsset} />}
 
             {!loading && !prediction && !selectedAsset && (
-              <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg mt-12">
-                <BrainCircuit className="mx-auto h-12 w-12" />
-                <p className="mt-4 text-lg font-medium">Your AI-generated ideas will appear here.</p>
-                <p className="text-sm">Select an asset above and click "Get AI Insights" to start.</p>
-              </div>
+               <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg mt-12">
+                 <BrainCircuit className="mx-auto h-12 w-12" />
+                 <p className="mt-4 text-lg font-medium">Your AI-generated ideas will appear here.</p>
+                 <p className="text-sm">Select an asset above and click "Get AI Insights" to start.</p>
+               </div>
             )}
+          </div>
+          
+          <div className="mt-16 mx-auto max-w-4xl">
+              <TradeScreenshotAnalyzer />
           </div>
 
           <div className="mt-16 mx-auto max-w-4xl">
