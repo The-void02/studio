@@ -15,7 +15,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { BacktestingReport } from '@/components/backtesting-report';
-import { BrainCircuit, TrendingDown, TrendingUp, CircleSlash } from 'lucide-react';
+import { BrainCircuit, TrendingDown, TrendingUp, CircleSlash, LogOut, User } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const formSchema = z.object({
   asset: z.string({
@@ -35,6 +38,8 @@ export default function Home() {
   const [prediction, setPrediction] = useState<GenerateTradingIdeasOutput | null>(null);
   const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
   const { toast } = useToast();
+  const { user, signOut } = useAuth();
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -78,6 +83,20 @@ export default function Home() {
             <BrainCircuit className="h-8 w-8 mr-2 text-primary" />
             <h1 className="text-2xl font-bold">TradeSight AI</h1>
           </div>
+          <div className="flex flex-1 items-center justify-end space-x-2">
+            <ThemeToggle />
+            {user ? (
+              <>
+                <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out">
+                  <LogOut />
+                </Button>
+              </>
+            ) : (
+              <Button asChild variant="ghost">
+                <Link href="/auth/signin">Sign In</Link>
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -85,113 +104,133 @@ export default function Home() {
         <div className="container py-8 md:py-12">
           <div className="mx-auto max-w-4xl text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              AI-Powered Trading Predictions
+              Smarter Trading, Simplified
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Leverage artificial intelligence to get data-driven insights and signals for your next trade.
+              Welcome to TradeSight AI. We use artificial intelligence to give you clear, easy-to-understand ideas about what might happen in the market. No experience needed.
             </p>
           </div>
-
-          <Card className="mx-auto mt-10 max-w-2xl shadow-lg">
-            <CardHeader>
-              <CardTitle>Generate Predictions</CardTitle>
-              <CardDescription>Select an asset and let our AI analyze the market for you.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="asset"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Asset</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select an asset..." />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {assets.map((asset) => (
-                              <SelectItem key={asset.value} value={asset.value}>
-                                {asset.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? (
-                      <>
-                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        Generating...
-                      </>
-                    ) : (
-                      'Get AI Insights'
-                    )}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
           
-          <div className="mt-12 mx-auto max-w-4xl">
-            {loading && (
-              <div className="space-y-4">
-                <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-3/4" /></CardContent></Card>
-                <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></CardContent></Card>
-                <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></CardContent></Card>
+          { user ? (
+            <>
+              <Card className="mx-auto mt-10 max-w-2xl shadow-lg">
+                <CardHeader>
+                  <CardTitle>Get Trading Ideas</CardTitle>
+                  <CardDescription>Pick an asset, and our AI will suggest what to look out for.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      <FormField
+                        control={form.control}
+                        name="asset"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Asset</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select an asset (e.g., Bitcoin)..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {assets.map((asset) => (
+                                  <SelectItem key={asset.value} value={asset.value}>
+                                    {asset.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Thinking...
+                          </>
+                        ) : (
+                          'Get AI Insights'
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+              
+              <div className="mt-12 mx-auto max-w-4xl">
+                {loading && (
+                  <div className="space-y-4">
+                    <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-3/4" /></CardContent></Card>
+                    <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></CardContent></Card>
+                    <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></CardContent></Card>
+                  </div>
+                )}
+
+                {prediction && (
+                  <div className="space-y-6">
+                    <div className="text-center">
+                      <h3 className="text-2xl font-bold">Trading Ideas for {form.getValues('asset')}</h3>
+                    </div>
+                    {prediction.tradingIdeas.map((idea, index) => (
+                      <Card key={index} className="transition-all hover:shadow-lg">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                          <CardTitle className="text-lg font-medium">Idea {index + 1}</CardTitle>
+                          {getIconForIdea(idea)}
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-muted-foreground">{idea}</p>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    <Card className="bg-card/50 border-dashed">
+                        <CardHeader>
+                            <CardTitle className="text-lg">AI's Rationale</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground italic">{prediction.explanation}</p>
+                        </CardContent>
+                    </Card>
+                  </div>
+                )}
+                
+                {selectedAsset && !loading && <TradePrediction assetName={selectedAsset} />}
+
+                {!loading && !prediction && !selectedAsset && (
+                  <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg mt-12">
+                    <BrainCircuit className="mx-auto h-12 w-12" />
+                    <p className="mt-4 text-lg font-medium">Your AI-generated ideas will appear here.</p>
+                    <p className="text-sm">Select an asset above and click "Get AI Insights" to start.</p>
+                  </div>
+                )}
               </div>
-            )}
 
-            {prediction && (
-              <div className="space-y-6">
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold">Trading Ideas for {form.getValues('asset')}</h3>
-                </div>
-                {prediction.tradingIdeas.map((idea, index) => (
-                  <Card key={index} className="transition-all hover:shadow-lg">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                       <CardTitle className="text-lg font-medium">Idea {index + 1}</CardTitle>
-                       {getIconForIdea(idea)}
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-muted-foreground">{idea}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-                <Card className="bg-card/50 border-dashed">
-                    <CardHeader>
-                        <CardTitle className="text-lg">AI's Rationale</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground italic">{prediction.explanation}</p>
-                    </CardContent>
-                </Card>
+              <div className="mt-16 mx-auto max-w-4xl">
+                  <BacktestingReport />
               </div>
-            )}
-            
-            {selectedAsset && !loading && <TradePrediction assetName={selectedAsset} />}
+            </>
+          ) : (
+            <Card className="mx-auto mt-10 max-w-md text-center shadow-lg">
+              <CardHeader>
+                <CardTitle>Welcome!</CardTitle>
+                <CardDescription>Please sign in to access your dashboard and AI insights.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <Button asChild>
+                  <Link href="/auth/signin">Sign In</Link>
+                </Button>
+                <Button asChild variant="outline">
+                   <Link href="/auth/signup">Create an Account</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
-            {!loading && !prediction && !selectedAsset && (
-               <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg mt-12">
-                <BrainCircuit className="mx-auto h-12 w-12" />
-                <p className="mt-4 text-lg font-medium">Your AI-generated predictions will appear here.</p>
-                <p className="text-sm">Select an asset above and click "Get AI Insights" to start.</p>
-               </div>
-            )}
-          </div>
-
-          <div className="mt-16 mx-auto max-w-4xl">
-              <BacktestingReport />
-          </div>
         </div>
       </main>
 

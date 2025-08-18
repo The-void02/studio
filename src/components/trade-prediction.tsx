@@ -40,9 +40,12 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
 
   useEffect(() => {
     async function fetchPredictions() {
+      // Reset state when asset changes
+      setPredictions({ minute: null, hour: null, week: null });
+      setLoading({ minute: true, hour: true, week: true });
+
       for (const timeframe of timeframes) {
         try {
-          setLoading(prev => ({ ...prev, [timeframe]: true }));
           const result = await getNextTradePrediction({ assetName, timeframe });
           setPredictions(prev => ({ ...prev, [timeframe]: result }));
         } catch (error) {
@@ -53,7 +56,9 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
         }
       }
     }
-    fetchPredictions();
+    if (assetName) {
+      fetchPredictions();
+    }
   }, [assetName]);
 
   const getIconForAction = (action: 'buy' | 'sell' | 'hold') => {
@@ -90,7 +95,7 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
     const prediction = predictions[timeframe];
 
     if (!prediction) {
-      return <p className="text-destructive pt-4">Failed to load prediction for this timeframe.</p>;
+      return <p className="text-destructive pt-4">Could not get a prediction for this timeframe. Please try again later.</p>;
     }
 
     return (
@@ -99,7 +104,7 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
             <div className="space-y-4">
                 <div className="flex justify-between items-start">
                     <div>
-                        <h3 className="text-xl font-semibold">{prediction.suggestedAction.charAt(0).toUpperCase() + prediction.suggestedAction.slice(1)}</h3>
+                        <h3 className="text-xl font-semibold capitalize">{prediction.suggestedAction}</h3>
                         <p className="text-muted-foreground">{prediction.prediction}</p>
                     </div>
                     {getIconForAction(prediction.suggestedAction)}
@@ -107,12 +112,12 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
                 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Gauge className="h-4 w-4" />
-                    <span>Confidence: </span>
+                    <span>AI Confidence: </span>
                     <span className="font-bold text-foreground">{Math.round(prediction.confidence * 100)}%</span>
                 </div>
             </div>
             <div>
-              <h4 className="text-sm font-semibold mb-2 text-center text-muted-foreground">Predicted Price Movement</h4>
+              <h4 className="text-sm font-semibold mb-2 text-center text-muted-foreground">Predicted Price Path</h4>
                <ChartContainer config={chartConfig} className="h-[200px] w-full">
                   <LineChart data={prediction.chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }} accessibilityLayer>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -133,16 +138,17 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
             <Bot />
-            Short-Term Trade Predictions for {assetName}
+            AI Price Forecast for {assetName}
         </CardTitle>
         <CardDescription>
-          AI-powered forecast for the next minute, hour, and week.
+          Our AI's guess for what might happen next. Remember, this is not financial advice.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="minute">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="minute">Next Minute</TabsTrigger>
+
             <TabsTrigger value="hour">Next Hour</TabsTrigger>
             <TabsTrigger value="week">Next Week</TabsTrigger>
           </TabsList>
