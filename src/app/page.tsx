@@ -28,7 +28,12 @@ const assets = [
   { value: 'BTC', label: 'Bitcoin (BTC)' },
   { value: 'ETH', label: 'Ethereum (ETH)' },
   { value: 'AAPL', label: 'Apple (AAPL)' },
+  { value: 'TSLA', label: 'Tesla (TSLA)' },
   { value: 'S&P 500', label: 'S&P 500 Index' },
+  { value: 'NASDAQ 100', label: 'NASDAQ 100 Index' },
+  { value: 'XAUUSD', label: 'Gold (XAU/USD)' },
+  { value: 'EURUSD', label: 'EUR/USD' },
+  { value: 'Crude Oil', label: 'Crude Oil (WTI)' },
 ];
 
 export default function Home() {
