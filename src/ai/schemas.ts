@@ -53,6 +53,16 @@ export const PredictNextTradeOutputSchema = z.object({
   suggestedAction: z
     .enum(['buy', 'sell', 'hold'])
     .describe('The suggested trading action based on the prediction.'),
+  chartData: z
+    .array(
+      z.object({
+        time: z.string().describe('The time label for the data point.'),
+        price: z.number().describe('The predicted price at that time.'),
+      })
+    )
+    .describe(
+      'An array of data points for visualizing the prediction in a chart.'
+    ),
 });
 export type PredictNextTradeOutput = z.infer<
   typeof PredictNextTradeOutputSchema

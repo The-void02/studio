@@ -7,6 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TrendingUp, TrendingDown, CircleSlash, Gauge, Bot } from 'lucide-react';
+import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import type { ChartConfig } from "@/components/ui/chart"
+
 
 interface TradePredictionProps {
   assetName: string;
@@ -14,6 +18,13 @@ interface TradePredictionProps {
 
 const timeframes = ['minute', 'hour', 'week'] as const;
 type Timeframe = typeof timeframes[number];
+
+const chartConfig = {
+  price: {
+    label: "Price",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig
 
 export function TradePrediction({ assetName }: TradePredictionProps) {
   const [predictions, setPredictions] = useState<Record<Timeframe, PredictNextTradeOutput | null>>({
@@ -58,12 +69,19 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
     if (loading[timeframe]) {
       return (
         <div className="space-y-4 pt-4">
-          <Skeleton className="h-6 w-1/4" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <div className="flex items-center gap-4">
-             <Skeleton className="h-8 w-8 rounded-full" />
-             <Skeleton className="h-4 w-1/2" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+                <Skeleton className="h-6 w-1/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+            </div>
+            <div>
+              <Skeleton className="h-[200px] w-full" />
+            </div>
           </div>
         </div>
       );
@@ -77,18 +95,34 @@ export function TradePrediction({ assetName }: TradePredictionProps) {
 
     return (
       <div className="space-y-4 pt-4">
-        <div className="flex justify-between items-start">
-            <div>
-                <h3 className="text-xl font-semibold">{prediction.suggestedAction.charAt(0).toUpperCase() + prediction.suggestedAction.slice(1)}</h3>
-                <p className="text-muted-foreground">{prediction.prediction}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div className="space-y-4">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h3 className="text-xl font-semibold">{prediction.suggestedAction.charAt(0).toUpperCase() + prediction.suggestedAction.slice(1)}</h3>
+                        <p className="text-muted-foreground">{prediction.prediction}</p>
+                    </div>
+                    {getIconForAction(prediction.suggestedAction)}
+                </div>
+                
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Gauge className="h-4 w-4" />
+                    <span>Confidence: </span>
+                    <span className="font-bold text-foreground">{Math.round(prediction.confidence * 100)}%</span>
+                </div>
             </div>
-            {getIconForAction(prediction.suggestedAction)}
-        </div>
-        
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Gauge className="h-4 w-4" />
-            <span>Confidence: </span>
-            <span className="font-bold text-foreground">{Math.round(prediction.confidence * 100)}%</span>
+            <div>
+              <h4 className="text-sm font-semibold mb-2 text-center text-muted-foreground">Predicted Price Movement</h4>
+               <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                  <LineChart data={prediction.chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }} accessibilityLayer>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="time" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                      <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `$${value}`} domain={['dataMin', 'dataMax']} fontSize={12} />
+                      <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                      <Line dataKey="price" type="monotone" stroke="var(--color-price)" strokeWidth={2} dot={{ r: 4, fill: "var(--color-price)", stroke: "var(--background)" }} />
+                  </LineChart>
+              </ChartContainer>
+            </div>
         </div>
       </div>
     );
