@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Zap } from "lucide-react"
+import { Zap, Bot, Newspaper, BarChart2 } from "lucide-react"
 
 const initialChartData = [
   { month: "Jan", portfolioValue: 10000 },
@@ -35,20 +35,42 @@ const chartConfig = {
     label: "Portfolio Value",
     color: "hsl(var(--primary))",
   },
+  trades: {
+    label: "Trades",
+    color: "hsl(var(--accent))",
+  }
 } satisfies ChartConfig
 
 const initialMetrics = [
   { metric: "Model Accuracy", value: "82.5%", description: "How often the AI's predictions were correct." },
-  { metric: "Profit Factor", value: "2.15", description: "How much profit was made for every dollar lost." },
-  { metric: "Sharpe Ratio", value: "1.78", description: "A measure of risk-adjusted return. Higher is better." },
-  { metric: "Max Drawdown", value: "-12.3%", description: "The largest drop from a peak to a trough in portfolio value." },
+  { metric: "Profit Factor", value: "2.15", description: "Gross profit divided by gross loss." },
+  { metric: "Sharpe Ratio", value: "1.78", description: "A measure of risk-adjusted return." },
+  { metric: "Max Drawdown", value: "-12.3%", description: "The largest drop from a peak to a trough." },
 ]
 
 const autoTradeMetrics = [
-    { metric: "Model Accuracy", value: "88.1%", description: "How often the AI's auto-trades were profitable." },
+    { metric: "Trades Won vs. Lost", value: "112 / 38", description: "Number of profitable vs. unprofitable trades." },
     { metric: "Profit Factor", value: "3.50", description: "Shows higher profit for every dollar at risk." },
-    { metric: "Sharpe Ratio", value: "2.5", description: "Significantly better risk-adjusted return." },
+    { metric: "Risk/Reward Ratio", value: "1 : 2.8", description: "Average potential reward for every dollar risked." },
     { metric: "Max Drawdown", value: "-8.5%", description: "The portfolio experienced smaller dips." },
+]
+
+const advancedAnalysis = [
+    {
+        icon: Newspaper,
+        title: "Sentiment Analysis",
+        description: "The AI analyzed 50+ news articles and social media posts, detecting a strong positive sentiment which influenced its 'buy' signals.",
+    },
+    {
+        icon: BarChart2,
+        title: "Alternative Data Integration",
+        description: "Satellite data showing increased shipping activity was used as a leading indicator for a commodities asset, confirming the bullish trend.",
+    },
+    {
+        icon: Bot,
+        title: "Dynamic Strategy Optimization",
+        description: "The model detected increasing market volatility and automatically shifted from a high-frequency strategy to a more conservative swing-trading approach.",
+    }
 ]
 
 
@@ -104,7 +126,7 @@ export function BacktestingReport() {
             <div className="flex flex-col">
               <h3 className="text-lg font-semibold mb-4 text-center md:text-left">Simulated Portfolio Growth</h3>
               <div className="flex-1">
-                <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                <ResponsiveContainer width="100%" height={250}>
                   <LineChart
                     data={chartData}
                     margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
@@ -125,17 +147,17 @@ export function BacktestingReport() {
                     <Line
                       dataKey="portfolioValue"
                       type="monotone"
-                      stroke="var(--color-portfolioValue)"
+                      stroke="hsl(var(--primary))"
                       strokeWidth={3}
                       dot={{
                         r: 5,
-                        fill: "var(--color-portfolioValue)",
+                        fill: "hsl(var(--primary))",
                         stroke: "var(--background)"
                       }}
                       animationDuration={300}
                     />
                   </LineChart>
-                </ChartContainer>
+                </ResponsiveContainer>
               </div>
             </div>
             <div className="flex flex-col">
@@ -163,6 +185,27 @@ export function BacktestingReport() {
               </div>
             </div>
         </div>
+
+        {isAutoTradeActive && (
+          <div>
+            <h3 className="text-lg font-semibold mb-4 text-center">Advanced Analysis Simulation (2025)</h3>
+            <div className="grid md:grid-cols-3 gap-6">
+              {advancedAnalysis.map((item, index) => (
+                <Card key={index} className="bg-card/50">
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-2">
+                        <div className="bg-primary/10 p-2 rounded-full">
+                           <item.icon className="h-6 w-6 text-primary" />
+                        </div>
+                        <CardTitle className="text-base font-semibold">{item.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground">{item.description}</p>
+                    </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
