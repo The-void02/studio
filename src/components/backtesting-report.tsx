@@ -125,40 +125,38 @@ export function BacktestingReport() {
         <div className="grid md:grid-cols-2 gap-8">
             <div className="flex flex-col">
               <h3 className="text-lg font-semibold mb-4 text-center md:text-left">Simulated Portfolio Growth</h3>
-              <div className="flex-1">
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart
-                    data={chartData}
-                    margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
-                    accessibilityLayer
-                  >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis
-                      tickLine={false}
-                      axisLine={false}
-                      tickMargin={8}
-                      tickFormatter={(value) => `$${Number(value) / 1000}k`}
-                    />
-                    <ChartTooltip
-                      cursor={false}
-                      content={<ChartTooltipContent indicator="dot" />}
-                    />
-                    <Line
-                      dataKey="portfolioValue"
-                      type="monotone"
-                      stroke="hsl(var(--primary))"
-                      strokeWidth={3}
-                      dot={{
-                        r: 5,
-                        fill: "hsl(var(--primary))",
-                        stroke: "var(--background)"
-                      }}
-                      animationDuration={300}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+              <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                <LineChart
+                  data={chartData}
+                  margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
+                  accessibilityLayer
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => `$${Number(value) / 1000}k`}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+                  <Line
+                    dataKey="portfolioValue"
+                    type="monotone"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={3}
+                    dot={{
+                      r: 5,
+                      fill: "hsl(var(--primary))",
+                      stroke: "var(--background)"
+                    }}
+                    animationDuration={300}
+                  />
+                </LineChart>
+              </ChartContainer>
             </div>
             <div className="flex flex-col">
               <h3 className="text-lg font-semibold mb-4 text-center md:text-left">Key Performance Metrics</h3>
